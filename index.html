@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Valentine for Imell ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-pink: #ff4d6d;
+            --secondary-pink: #ff85a1;
+            --soft-pink: #fff0f3;
+            --dark-pink: #590d22;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: linear-gradient(180deg, #fff0f3 0%, #ffccd5 100%);
+            font-family: 'Poppins', sans-serif;
+            color: var(--dark-pink);
+            min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden; position: relative;
+        }
+
+        /* --- POPUP --- */
+        #custom-popup, #photo-popup {
+            display: none; position: fixed; inset: 0;
+            background: rgba(89, 13, 34, 0.7); backdrop-filter: blur(5px);
+            z-index: 10000; justify-content: center; align-items: center;
+        }
+        .popup-box {
+            background: white; width: 85%; max-width: 320px; padding: 25px 20px;
+            border-radius: 30px; text-align: center; border: 3px solid var(--secondary-pink);
+            animation: popJump 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popJump { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* --- PAGE SYSTEM --- */
+        .page { display: none; width: 100%; max-width: 400px; margin: auto; z-index: 10; animation: fadeIn 0.5s ease; }
+        .active { display: block !important; }
+        .container {
+            background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(15px);
+            padding: 35px 25px; border-radius: 40px; text-align: center;
+            box-shadow: 0 20px 50px rgba(255, 77, 109, 0.25); border: 2px solid white; margin: 0 15px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* --- BUTTONS --- */
+        .btn-main { background: var(--primary-pink); color: white; border: none; padding: 15px; border-radius: 50px; font-weight: bold; width: 100%; max-width: 280px; margin-top: 15px; cursor: pointer; display: block; text-decoration: none; }
+        .btn-wa { background: #25d366; color: white; border: none; padding: 15px; border-radius: 50px; font-weight: bold; width: 100%; margin-top: 15px; cursor: pointer; display: block; text-decoration: none; }
+        .btn-secondary { background: #eee; border: none; padding: 12px; width: 100%; max-width: 180px; border-radius: 50px; cursor: pointer; font-weight: bold; margin-top: 10px; display: block; }
+
+        /* --- MENU OVERLAY --- */
+        .menu-overlay { display: none; position: fixed; inset: 0; background: rgba(89, 13, 34, 0.8); backdrop-filter: blur(8px); z-index: 5000; justify-content: center; align-items: center; }
+        .menu-content { background: white; width: 85%; max-width: 350px; padding: 30px 20px; border-radius: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; border: 4px double var(--secondary-pink); }
+        .menu-item { background: var(--soft-pink); padding: 20px 10px; border-radius: 20px; cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .menu-item span { font-size: 0.85rem; font-weight: 600; margin-top: 5px; }
+
+        /* --- CAMERA & TEXTAREA --- */
+        #camera-preview { width: 100%; border-radius: 20px; background: #000; transform: scaleX(-1); margin-bottom: 15px; border: 2px solid var(--secondary-pink); }
+        #captured-image { width: 100%; border-radius: 15px; margin-bottom: 15px; border: 2px solid #eee; }
+        textarea { width: 100%; height: 80px; border-radius: 15px; border: 2px solid var(--secondary-pink); padding: 10px; font-family: 'Poppins'; outline: none; margin-bottom: 10px; resize: none; font-size: 0.85rem; }
+
+        /* --- GALLERY --- */
+        .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; width: 100%; }
+        .polaroid { background: white; padding: 8px 8px 20px 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); border: 1px solid #ddd; transform: rotate(calc(var(--r) * 1deg)); }
+        .polaroid img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 2px; }
+        .polaroid-caption { font-family: 'Dancing Script'; font-size: 0.8rem; margin-top: 5px; }
+
+        /* --- OTHERS --- */
+        .quiz-btn { background: white; color: var(--dark-pink); border: 2px solid var(--secondary-pink); padding: 12px; border-radius: 20px; width: 100%; margin-bottom: 10px; font-weight: 600; cursor: pointer; }
+        .pin-input { width: 35px; height: 45px; text-align: center; font-size: 1.2rem; margin: 0 2px; border-radius: 8px; border: 1px solid var(--secondary-pink); }
+        .music-toggle { position: fixed; top: 15px; right: 15px; z-index: 6000; background: white; width: 45px; height: 45px; border-radius: 50%; display: none; justify-content: center; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); cursor: pointer; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .falling-heart { position: fixed; top: -50px; z-index: -1; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="backsound.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="music-toggle" id="musicBtn" onclick="toggleMusic()">🎵</div>
+
+    <div id="custom-popup" onclick="closePopup()">
+        <div class="popup-box" onclick="event.stopPropagation()">
+            <div id="popup-icon" style="font-size: 40px; margin-bottom: 10px;">✨</div>
+            <p id="popup-text" style="font-weight: 600; line-height: 1.5; color: var(--dark-pink);"></p>
+            <button class="btn-main" onclick="closePopup()">Lanjut ❤️</button>
+        </div>
+    </div>
+
+    <div id="photo-popup">
+        <div class="popup-box">
+            <h3 style="font-family: 'Dancing Script'; font-size: 1.5rem; margin-bottom: 10px;">Cantiknya Imell! ❤️</h3>
+            <img id="captured-image" src="" alt="Hasil PAP">
+            <textarea id="pap-message" placeholder="Tulis pesan buat dikirim bareng foto ke WA..."></textarea>
+            <button class="btn-wa" onclick="sendToWA()">Kirim ke WA Sayang 💚</button>
+            <button class="btn-secondary" onclick="retakePhoto()">Foto Ulang 🔄</button>
+        </div>
+    </div>
+
+    <div id="gift-overlay" style="position:fixed; inset:0; background:rgba(255, 240, 243, 0.95); z-index:9999; display:flex; justify-content:center; align-items:center; flex-direction: column;">
+        <div style="text-align: center;">
+            <h1 style="font-family: 'Dancing Script'; color: var(--dark-pink); font-size: 2.2rem;">Happy Valentine Sayangg! ❤️</h1>
+            <p style="margin-top: 10px;">Klik cokelatnya dulu sayang...</p>
+            <div style="font-size: 80px; cursor: pointer; margin-top: 15px;" onclick="openGift()">🍫</div>
+        </div>
+    </div>
+
+    <div id="page1" class="page">
+        <div class="container">
+            <div style="font-size: 50px;">💖</div>
+            <h1 style="font-family: 'Dancing Script'; font-size: 2.5rem;">Halo Imell Sayang</h1>
+            <p style="font-size: 0.9rem; margin-top: 5px; font-weight: 500;">Sejak 11 Agustus 2024 Kita Bersama</p>
+            <div style="background:white; padding:15px; border-radius:20px; margin:15px 0; border:1px dashed var(--primary-pink); font-weight:600; color:var(--primary-pink);" id="timer">Menghitung...</div>
+            <button class="btn-main" onclick="toggleMenu(true)">Mulai Explore ✨</button>
+        </div>
+    </div>
+
+    <div id="pageEnv" class="page">
+        <div class="container">
+            <h2 style="font-family: 'Dancing Script'; font-size: 2rem;">Surat Buat Imell 💌</h2>
+            <div style="display:flex; gap:15px; justify-content:center; margin:30px 0;">
+                <button onclick="showPopup('Walau kita jauhh, tapi sama kamu itu part paling bahagia di hidupkuu gehh. ❤️', '🌍')" style="font-size:50px; background:none; border:none; cursor:pointer;">📩</button>
+                <button onclick="showPopup('Barengg Kamuu. Miss you, Tayangg imell! 🌹', '🥺')" style="font-size:50px; background:none; border:none; cursor:pointer;">📩</button>
+                <button onclick="showPopup('Valentine depan kita pelukan ya! I love you forever! 💖', '🏠')" style="font-size:50px; background:none; border:none; cursor:pointer;">📩</button>
+            </div>
+            <button class="btn-secondary" onclick="changePage('page1')">Kembali</button>
+        </div>
+    </div>
+
+    <div id="pagePin" class="page">
+        <div class="container">
+            <h2>Buka Album Kita 📖</h2>
+            <p style="font-size: 0.75rem; margin-bottom: 15px;">Masukkan tanggal jadian (DDMMYY)</p>
+            <div style="display:flex; justify-content:center; margin-bottom:20px;">
+                <input type="number" class="pin-input" onkeyup="moveFocus(this, 'p2')" id="p1">
+                <input type="number" class="pin-input" onkeyup="moveFocus(this, 'p3')" id="p2">
+                <input type="number" class="pin-input" onkeyup="moveFocus(this, 'p4')" id="p3">
+                <input type="number" class="pin-input" onkeyup="moveFocus(this, 'p5')" id="p4">
+                <input type="number" class="pin-input" onkeyup="moveFocus(this, 'p6')" id="p5">
+                <input type="number" class="pin-input" id="p6">
+            </div>
+            <button class="btn-main" onclick="checkPin()">Buka Album 🔓</button>
+            <button class="btn-secondary" onclick="changePage('page1')">Kembali</button>
+        </div>
+    </div>
+
+    <div id="pageGallery" class="page">
+        <div class="container">
+            <h2 style="font-family: 'Dancing Script'; font-size: 1.8rem;">Our Memory Book 📖</h2>
+            <div class="photo-grid">
+                <div class="polaroid" style="--r: -3"><img src="1.jpeg" alt="Foto 1"><div class="polaroid-caption">First time kita</div></div>
+                <div class="polaroid" style="--r: 2"><img src="2.jpg" alt="Foto 2"><div class="polaroid-caption">Anak imutt</div></div>
+                <div class="polaroid" style="--r: -2"><img src="3.jpeg" alt="Foto 3"><div class="polaroid-caption">Gigitan beruang</div></div>
+                <div class="polaroid" style="--r: 4"><img src="4.jpeg" alt="Foto 4"><div class="polaroid-caption">LastDay 🥺</div></div>
+            </div>
+            <button class="btn-secondary" onclick="changePage('page1')">Tutup Album</button>
+        </div>
+    </div>
+
+    <div id="pageQuiz" class="page">
+        <div class="container">
+            <h2 style="font-family: 'Dancing Script'; font-size: 2rem;">Kuis Buat Tayangg 🧩</h2>
+            <div id="quiz-box" style="width: 100%; margin-top: 20px;">
+                <p id="question-text" style="font-weight: 600; margin-bottom: 20px; min-height: 50px;">Pertanyaan...</p>
+                <div id="quiz-options"></div>
+            </div>
+            <button class="btn-secondary" onclick="changePage('page1')">Nanti Aja 🥺</button>
+        </div>
+    </div>
+
+    <div id="pageCamera" class="page">
+        <div class="container">
+            <h2 style="font-family: 'Dancing Script'; font-size: 2rem;">PAP Random 📸</h2>
+            <video id="camera-preview" autoplay playsinline></video>
+            <canvas id="camera-canvas" style="display:none;"></canvas>
+            <button class="btn-main" onclick="takePicture()">Jepret! ✨</button>
+            <button class="btn-secondary" onclick="changePage('page1')">Batal</button>
+        </div>
+    </div>
+
+    <div id="pageWish" class="page">
+        <div class="container">
+            <h2 style="font-family: 'Dancing Script'; font-size: 2rem;">Harapan Masa Depan ✨</h2>
+            <p style="font-size: 0.8rem; margin-bottom: 15px;">Tulis harapan atau apa yang pengen kita lakuin bareng nanti ya sayang...</p>
+            <textarea id="wish-input" placeholder="Aku pengen kita..."></textarea>
+            <button class="btn-main" onclick="saveWish()">Simpan & Kirim ❤️</button>
+            <button class="btn-secondary" onclick="changePage('page1')">Kembali</button>
+        </div>
+    </div>
+
+    <div id="pageResult" class="page">
+        <div class="container">
+            <div style="font-size: 60px;">🏆</div>
+            <h2 style="font-family: 'Dancing Script'; font-size: 2.2rem;">Yey! Selesai!</h2>
+            <div style="background:white; padding:20px; border-radius:20px; border:2px solid var(--secondary-pink); margin: 15px 0; width: 100%;">
+                <p style="font-weight:600;">Parameter Hubungan:</p>
+                <p id="score-text" style="font-size: 1.2rem; color: var(--primary-pink); font-weight: bold; margin: 5px 0;"></p>
+                <p style="font-size: 0.85rem; color: #666;">Ciee masii ingett yaaa. I love you!</p>
+            </div>
+            <button class="btn-main" onclick="toggleMenu(true)">Cek Fitur Lain ✨</button>
+        </div>
+    </div>
+
+    <div id="menu-overlay" class="menu-overlay" onclick="toggleMenu(false)">
+        <div class="menu-content" onclick="event.stopPropagation()">
+            <div class="menu-item" onclick="changePage('pageEnv')"><div>💌</div><span>Surat</span></div>
+            <div class="menu-item" onclick="changePage('pagePin')"><div>📖</div><span>Album</span></div>
+            <div class="menu-item" onclick="changePage('pageQuiz')"><div>🧩</div><span>Kuis Cinta</span></div>
+            <div class="menu-item" onclick="initCamera()"><div>📸</div><span>PAP</span></div>
+            <div class="menu-item" onclick="changePage('pageWish')"><div>🌟</div><span>Harapan</span></div>
+            <div style="grid-column: span 1; display:flex; justify-content:center;">
+                <button class="btn-secondary" style="margin-top:0;" onclick="toggleMenu(false)">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+
+        function toggleMusic() {
+            if (bgMusic.paused) { bgMusic.play(); musicBtn.innerText = "🎵"; }
+            else { bgMusic.pause(); musicBtn.innerText = "🔇"; }
+        }
+
+        const questions = [
+            { q: "Kapan jadian kita?", a: ["12 januari 2024", "11 Agustus 2024", "24 Februari 2025", "23 Desember 2023"], c: 1 },
+            { q: "Apa makanan kesukaanku?", a: ["Mie Ayam", "Bakso", "Seblak", "Sate"], c: 0 },
+            { q: "Aku lahir Tanggal Berapa ya?", a: ["06", "07", "08", "24"], c: 0 },
+            { q: "Kemana kita pertama jalan bareng?", a: ["Ke Taman", "Keliling Cari Jajan", "Buru Skincare", "Semua Benar"], c: 3 },
+            { q: "Pas kapan kamu kenal aku?", a: ["Pas aku magang", "Pas udah lulus", "Kerja", "Semua salah"], c: 0 },
+            { q: "Motor apa pertama first date kita?", a: ["Aerox", "Mio", "Vario", "Supra"], c: 2 }
+        ];
+
+        let currentQ = 0; let errors = 0;
+
+        function loadQuestion() {
+            const data = questions[currentQ];
+            document.getElementById('question-text').innerText = data.q;
+            const container = document.getElementById('quiz-options');
+            container.innerHTML = '';
+            data.a.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-btn'; btn.innerText = opt;
+                btn.onclick = () => checkAnswer(i);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(i) {
+            if(i === questions[currentQ].c) {
+                currentQ++;
+                if(currentQ < questions.length) { showPopup("Bener banget! Lanjut sayang.. ❤️", "🎉"); loadQuestion(); }
+                else { showResult(); }
+            } else { errors++; showPopup("Yah salah... Coba inget lagi dong 🥺", "❌"); }
+        }
+
+        function showResult() {
+            let status = errors === 0 ? "100% Cinta Sejati! ❤️" : errors < 3 ? "90% Masih Romantis! ✨" : "70% Perlu Banyak Pelukan! 🥺";
+            document.getElementById('score-text').innerText = status;
+            changePage('pageResult');
+        }
+
+        // --- FITUR PAP CAMERA ---
+        let stream;
+        async function initCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+                document.getElementById('camera-preview').srcObject = stream;
+                changePage('pageCamera');
+            } catch (err) { showPopup("Akses kamera ditolak!", "⚠️"); }
+        }
+
+        function takePicture() {
+            const video = document.getElementById('camera-preview');
+            const canvas = document.getElementById('camera-canvas');
+            const context = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.translate(canvas.width, 0);
+            context.scale(-1, 1);
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            document.getElementById('captured-image').src = canvas.toDataURL('image/png');
+            stopCamera();
+            document.getElementById('photo-popup').style.display = 'flex';
+        }
+
+        function stopCamera() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+        
+        function retakePhoto() { 
+            document.getElementById('pap-message').value = ""; 
+            document.getElementById('photo-popup').style.display = 'none'; 
+            initCamera(); 
+        }
+
+        function sendToWA() {
+            const nomorWA = "628XXXXXXXXXX"; // GANTI DENGAN NOMOR KAMU
+            const ucapan = document.getElementById('pap-message').value.trim();
+            let pesanFinal = "Sayang, liat deh PAP aku buat kamu! ❤️";
+            if (ucapan !== "") pesanFinal += "\n\nPesan: " + ucapan;
+            
+            window.open(`https://wa.me/${nomorWA}?text=${encodeURIComponent(pesanFinal)}`, '_blank');
+            document.getElementById('pap-message').value = "";
+            document.getElementById('photo-popup').style.display = 'none';
+        }
+
+        // --- FITUR HARAPAN ---
+        function saveWish() {
+            const wishText = document.getElementById('wish-input').value.trim();
+            if (wishText !== "") {
+                const nomorWA = "628XXXXXXXXXX"; // GANTI DENGAN NOMOR KAMU
+                showPopup("Harapan kamu sudah tersimpan di hati aku! ❤️", "✨");
+                setTimeout(() => {
+                    window.open(`https://wa.me/${nomorWA}?text=${encodeURIComponent("Harapan Masa Depan: " + wishText)}`, '_blank');
+                }, 1500);
+                document.getElementById('wish-input').value = "";
+            } else {
+                showPopup("Tulis dulu harapannya ya sayang..", "❌");
+            }
+        }
+
+        // --- UTILS ---
+        function showPopup(t, i) {
+            document.getElementById('popup-icon').innerText = i;
+            document.getElementById('popup-text').innerText = t;
+            document.getElementById('custom-popup').style.display = 'flex';
+        }
+
+        function closePopup() { document.getElementById('custom-popup').style.display = 'none'; }
+        
+        function changePage(id) {
+            toggleMenu(false);
+            if(id !== 'pageCamera') stopCamera();
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'pageQuiz') { currentQ = 0; errors = 0; loadQuestion(); }
+        }
+
+        function moveFocus(c, n) { if(c.value.length >= 1) document.getElementById(n).focus(); }
+        
+        function checkPin() {
+            let p = ""; document.querySelectorAll('.pin-input').forEach(i => p += i.value);
+            if(p === "110824") { showPopup("PIN Benar! ❤️", '🔓'); setTimeout(() => changePage('pageGallery'), 1000); }
+            else showPopup("PIN Salah sayangg... 🥺", '❌');
+        }
+
+        function openGift() { 
+            document.getElementById('gift-overlay').style.display = 'none'; 
+            changePage('page1'); 
+            bgMusic.play().catch(() => {}); 
+            musicBtn.style.display = 'flex';
+        }
+        
+        function toggleMenu(s) { document.getElementById('menu-overlay').style.display = s ? 'flex' : 'none'; }
+
+        // Timer (11 Agustus 2024)
+        setInterval(() => {
+            const diff = new Date() - new Date("2024-08-11T00:00:00");
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff % 86400000) / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            document.getElementById("timer").innerText = `${d} Hari ${h}j ${m}m ${s}s`;
+        }, 1000);
+
+        // Falling Hearts
+        setInterval(() => {
+            const h = document.createElement('div'); h.className = 'falling-heart'; h.innerHTML = '❤️';
+            h.style.left = Math.random() * 100 + 'vw'; h.style.fontSize = Math.random() * 20 + 10 + 'px';
+            h.style.animationDuration = Math.random() * 3 + 2 + 's'; document.body.appendChild(h);
+            setTimeout(() => h.remove(), 5000);
+        }, 400);
+    </script>
+</body>
+</html>
