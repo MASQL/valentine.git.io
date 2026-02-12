@@ -303,12 +303,12 @@
         }
 
         function sendToWA() {
-            const nomorWA = "628XXXXXXXXXX"; // GANTI DENGAN NOMOR KAMU
+            const nomorWA = "6285369954235"; 
             const ucapan = document.getElementById('pap-message').value.trim();
             let pesanFinal = "Sayang, liat deh PAP aku buat kamu! ❤️";
             if (ucapan !== "") pesanFinal += "\n\nPesan: " + ucapan;
             
-            window.open(`https://wa.me/${nomorWA}?text=${encodeURIComponent(pesanFinal)}`, '_blank');
+            window.open(`https://wa.me/${6285369954235}?text=${encodeURIComponent(pesanFinal)}`, '_blank');
             document.getElementById('pap-message').value = "";
             document.getElementById('photo-popup').style.display = 'none';
         }
@@ -317,10 +317,10 @@
         function saveWish() {
             const wishText = document.getElementById('wish-input').value.trim();
             if (wishText !== "") {
-                const nomorWA = "628XXXXXXXXXX"; // GANTI DENGAN NOMOR KAMU
+                const nomorWA = "6285369954235"; 
                 showPopup("Harapan kamu sudah tersimpan di hati aku! ❤️", "✨");
                 setTimeout(() => {
-                    window.open(`https://wa.me/${nomorWA}?text=${encodeURIComponent("Harapan Masa Depan: " + wishText)}`, '_blank');
+                    window.open(`https://wa.me/${6285369954235}?text=${encodeURIComponent("Harapan Masa Depan: " + wishText)}`, '_blank');
                 }, 1500);
                 document.getElementById('wish-input').value = "";
             } else {
@@ -381,4 +381,5 @@
         }, 400);
     </script>
 </body>
+
 </html>
